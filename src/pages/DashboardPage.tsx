@@ -38,7 +38,7 @@ export function DashboardPage() {
       <div className="page-head">
         <div>
           <h1>ダッシュボード</h1>
-          <p className="muted">今日と今週の締切・面接を確認できます。</p>
+          <p className="muted">今日と今週のエントリー日・面接を確認できます。</p>
         </div>
         <div className="notify-box">
           {perm === 'unsupported' && <span className="muted">このブラウザは通知に対応していません</span>}
@@ -56,7 +56,7 @@ export function DashboardPage() {
         <div className="panel">
           <h2>今日の予定</h2>
           {today.length === 0 ? (
-            <p className="muted">本日の締切・面接はありません</p>
+            <p className="muted">本日のエントリー日・面接はありません</p>
           ) : (
             <ul className="event-list">
               {today.map((e) => (
@@ -74,7 +74,7 @@ export function DashboardPage() {
         <div className="panel">
           <h2>今週の予定</h2>
           {week.length === 0 ? (
-            <p className="muted">今週の締切・面接はありません</p>
+            <p className="muted">今週のエントリー日・面接はありません</p>
           ) : (
             <ul className="event-list">
               {week.map((e) => (

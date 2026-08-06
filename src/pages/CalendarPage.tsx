@@ -16,7 +16,7 @@ import {
 import { ja } from 'date-fns/locale'
 import holidayJp from '@holiday-jp/holiday_jp'
 import { useAppStore } from '../store'
-import { collectEvents, eventsOnDay, formatDateJa } from '../lib/events'
+import { collectEvents, eventsOnDay, formatDateJa, formatTimeOnly } from '../lib/events'
 
 function dayToneClass(day: Date, holidayName: string | undefined) {
   if (holidayName) return 'holiday'
@@ -31,7 +31,10 @@ export function CalendarPage() {
   const [month, setMonth] = useState(() => startOfMonth(new Date()))
   const [selected, setSelected] = useState<Date>(() => new Date())
 
-  const events = useMemo(() => collectEvents(applications), [applications])
+  const events = useMemo(
+    () => collectEvents(applications).filter((e) => e.kind === 'interview'),
+    [applications],
+  )
 
   const days = useMemo(() => {
     const start = startOfWeek(startOfMonth(month), { weekStartsOn: 1 })
@@ -58,7 +61,7 @@ export function CalendarPage() {
       <div className="page-head">
         <div>
           <h1>カレンダー</h1>
-          <p className="muted">締切と面接日を月表示で確認できます。</p>
+          <p className="muted">面接日時を月表示で確認できます。</p>
         </div>
         <div className="month-nav">
           <button type="button" className="btn ghost" onClick={() => setMonth((m) => subMonths(m, 1))}>
@@ -118,13 +121,19 @@ export function CalendarPage() {
                 >
                   <span className="cal-num">{format(day, 'd')}</span>
                   {holidayName && <span className="cal-holiday-name">{holidayName}</span>}
-                  <span className="cal-dots">
-                    {dayEvents.some((e) => e.kind === 'deadline') && (
-                      <span className="dot deadline" title="締切" />
-                    )}
-                    {dayEvents.some((e) => e.kind === 'interview') && (
-                      <span className="dot interview" title="面接" />
-                    )}
+                  <span className="cal-event-labels">
+                    {dayEvents.slice(0, 3).map((e) => {
+                      const time = formatTimeOnly(e.date)
+                      return (
+                        <span
+                          key={`${e.applicationId}-${e.date}`}
+                          className="cal-event-label interview"
+                          title={`${e.companyName}${time ? ` ${time}` : ''}`}
+                        >
+                          {time ? `面接 ${time}` : '面接'}
+                        </span>
+                      )
+                    })}
                   </span>
                 </button>
               )
@@ -141,9 +150,6 @@ export function CalendarPage() {
               <i className="swatch holiday" /> 祝日
             </span>
             <span>
-              <i className="dot deadline" /> 締切
-            </span>
-            <span>
               <i className="dot interview" /> 面接
             </span>
           </div>
@@ -156,15 +162,21 @@ export function CalendarPage() {
             <p className="muted">この日の予定はありません</p>
           ) : (
             <ul className="event-list">
-              {selectedEvents.map((e) => (
-                <li key={`${e.applicationId}-${e.kind}-${e.date}`}>
-                  <Link to={`/companies/${e.applicationId}`}>
-                    <span className={`chip ${e.kind}`}>{e.label}</span>
-                    <strong>{e.companyName}</strong>
-                    <span className="muted">{e.position}</span>
-                  </Link>
-                </li>
-              ))}
+              {selectedEvents.map((e) => {
+                const time = formatTimeOnly(e.date)
+                return (
+                  <li key={`${e.applicationId}-${e.kind}-${e.date}`}>
+                    <Link to={`/companies/${e.applicationId}`}>
+                      <span className={`chip ${e.kind}`}>{e.label}</span>
+                      {e.kind === 'interview' && time && (
+                        <span className="event-time">{time}</span>
+                      )}
+                      <strong>{e.companyName}</strong>
+                      <span className="muted">{e.position}</span>
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </div>

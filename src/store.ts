@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Application, ApplicationInput, Status } from './types'
+import type { Application, ApplicationInput, Channel, Status } from './types'
 import { CHANNELS, STATUSES } from './types'
 
 export interface CommonPrep {
@@ -38,6 +38,27 @@ export function normalizeStatus(status: string): Status {
   if (STATUSES.includes(status as Status)) return status as Status
   if (LEGACY_STATUSES.has(status)) return '一次面接'
   return '一次面接'
+}
+
+export function normalizeChannel(channel: string): Channel | null {
+  const trimmed = channel.trim()
+  if (!trimmed) return null
+  const exact = CHANNELS.find((c) => c === trimmed)
+  if (exact) return exact
+  const lower = trimmed.toLowerCase()
+  const ci = CHANNELS.find((c) => c.toLowerCase() === lower)
+  if (ci) return ci
+  // よくある表記ゆれ
+  const aliases: Record<string, Channel> = {
+    indeed: 'Indeed',
+    openwork: 'OpenWork',
+    'open work': 'OpenWork',
+    geekly: 'Geekly',
+    doda: 'doda',
+    企業hp: '企業HP',
+    企業ホームページ: '企業HP',
+  }
+  return aliases[lower] ?? null
 }
 
 function nowIso() {

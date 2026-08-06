@@ -1,7 +1,6 @@
 import type { Application } from '../types'
-import { isValidApplication, normalizeStatus, sanitizeApplication } from '../store'
-import { collectEvents, notificationKey, upcomingNotifyEvents } from './events'
-import { CHANNELS, type Channel } from '../types'
+import { isValidApplication, normalizeChannel, normalizeStatus, sanitizeApplication } from '../store'
+import { collectEvents, formatDateJa, notificationKey, upcomingNotifyEvents } from './events'
 
 const INTERVAL_MS = 30 * 60 * 1000
 
@@ -39,10 +38,10 @@ export function runReminderCheck(options: {
   for (const event of events) {
     const key = notificationKey(event)
     if (options.hasNotified(key)) continue
-    const when = event.date.slice(0, 10)
+    const when = formatDateJa(event.date)
     const title =
       event.kind === 'deadline'
-        ? `締切リマインド: ${event.companyName}`
+        ? `エントリー日リマインド: ${event.companyName}`
         : `面接リマインド: ${event.companyName}`
     const body = `${event.position || '職種未設定'} — ${when}（${event.label}）`
     try {
@@ -158,24 +157,34 @@ function parseCsvRows(text: string): string[][] {
   return rows.filter((r) => r.some((c) => c.trim() !== ''))
 }
 
-function rowToApplication(header: string[], cells: string[]): Application | null {
+function rowToApplication(header: string[], cells: string[]): Application {
   const map = new Map<string, string>()
   header.forEach((key, i) => {
     map.set(key.trim(), cells[i] ?? '')
   })
 
   const statusRaw = map.get('status') ?? ''
-  const channel = map.get('channel') ?? ''
-  if (!CHANNELS.includes(channel as Channel)) return null
+  const channelRaw = map.get('channel') ?? ''
+  const channel = normalizeChannel(channelRaw)
+  if (!channel) {
+    throw new Error(
+      `応募経路「${channelRaw}」は使えません。Indeed / マイナビ / doda など一覧にある値を指定してください`,
+    )
+  }
 
   const deadlineRaw = map.get('deadline') ?? ''
   const interviewRaw = map.get('interviewDates') ?? ''
+  const companyName = (map.get('companyName') ?? '').trim()
+  if (!companyName) {
+    throw new Error('企業名（companyName）が空です')
+  }
+
   const app: Application = {
-    id: map.get('id') || crypto.randomUUID(),
-    companyName: map.get('companyName') ?? '',
+    id: map.get('id')?.trim() || crypto.randomUUID(),
+    companyName,
     position: map.get('position') ?? '',
     status: normalizeStatus(statusRaw),
-    channel: channel as Channel,
+    channel,
     channelOther: map.get('channelOther') ?? '',
     deadline: deadlineRaw.trim() === '' ? null : deadlineRaw.trim(),
     interviewDates: interviewRaw
@@ -185,11 +194,14 @@ function rowToApplication(header: string[], cells: string[]): Application | null
     contact: map.get('contact') ?? '',
     motivation: map.get('motivation') ?? '',
     notes: map.get('notes') ?? '',
-    createdAt: map.get('createdAt') || new Date().toISOString(),
-    updatedAt: map.get('updatedAt') || new Date().toISOString(),
+    createdAt: map.get('createdAt')?.trim() || new Date().toISOString(),
+    updatedAt: map.get('updatedAt')?.trim() || new Date().toISOString(),
   }
 
-  return isValidApplication(app) ? sanitizeApplication(app) : null
+  if (!isValidApplication(app)) {
+    throw new Error('必須項目の形式が不正です')
+  }
+  return sanitizeApplication(app)
 }
 
 function parseCsvApplications(text: string): Application[] {
@@ -208,11 +220,12 @@ function parseCsvApplications(text: string): Application[] {
 
   const apps: Application[] = []
   for (let i = 1; i < rows.length; i++) {
-    const app = rowToApplication(header, rows[i])
-    if (!app) {
-      throw new Error(`${i + 1}行目のデータ形式が不正です`)
+    try {
+      apps.push(rowToApplication(header, rows[i]))
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : 'データ形式が不正です'
+      throw new Error(`${i + 1}行目: ${detail}`)
     }
-    apps.push(app)
   }
   return apps
 }

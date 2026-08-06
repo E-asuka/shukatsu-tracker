@@ -396,8 +396,16 @@ textarea {
 
 .interview-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-bottom: 0.5rem;
+  align-items: center;
+}
+
+.interview-row input[type='date'],
+.interview-row input[type='time'] {
+  flex: 1;
+  min-width: 8rem;
 }
 
 .form-actions {
@@ -483,7 +491,7 @@ textarea {
 }
 
 .cal-day {
-  min-height: 64px;
+  min-height: 78px;
   border: 1px solid #e5ebf1;
   border-radius: 10px;
   background: #fbfcfe;
@@ -560,6 +568,43 @@ textarea {
   display: flex;
   gap: 0.25rem;
   margin-top: auto;
+}
+
+.cal-event-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  width: 100%;
+  margin-top: 0.15rem;
+}
+
+.cal-event-label {
+  display: block;
+  font-size: 0.62rem;
+  line-height: 1.2;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 0.08rem 0.2rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.cal-event-label.deadline {
+  background: var(--deadline-bg);
+  color: var(--deadline);
+}
+
+.cal-event-label.interview {
+  background: var(--interview-bg);
+  color: var(--interview);
+}
+
+.event-time {
+  font-weight: 700;
+  color: var(--interview);
+  font-variant-numeric: tabular-nums;
 }
 
 .dot {

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { CHANNELS, STATUSES, type ApplicationInput, type Channel, type Status } from '../types'
 import { createEmptyInput, useAppStore } from '../store'
-import { toDateInputValue } from '../lib/events'
+import { toDateInputValue, interviewDatePart, interviewTimePart, mergeInterviewDateTime } from '../lib/events'
 
 export function CompanyFormPage() {
   const { id } = useParams()
@@ -148,7 +148,7 @@ export function CompanyFormPage() {
             </label>
           )}
           <label>
-            ES / エントリー締切
+            エントリー日
             <input
               type="date"
               value={toDateInputValue(form.deadline)}
@@ -158,16 +158,26 @@ export function CompanyFormPage() {
         </div>
 
         <fieldset className="interview-fieldset">
-          <legend>面接日</legend>
-          {form.interviewDates.length === 0 && <p className="muted">面接日はまだありません</p>}
-          {form.interviewDates.map((date, index) => (
+          <legend>面接日時</legend>
+          {form.interviewDates.length === 0 && <p className="muted">面接日時はまだありません</p>}
+          {form.interviewDates.map((value, index) => (
             <div key={index} className="interview-row">
               <input
                 type="date"
-                value={toDateInputValue(date)}
+                value={interviewDatePart(value)}
                 onChange={(e) => {
                   const next = [...form.interviewDates]
-                  next[index] = e.target.value
+                  next[index] = mergeInterviewDateTime(e.target.value, interviewTimePart(value))
+                  setField('interviewDates', next)
+                }}
+              />
+              <input
+                type="time"
+                value={interviewTimePart(value)}
+                onChange={(e) => {
+                  const next = [...form.interviewDates]
+                  const datePart = interviewDatePart(value) || toDateInputValue(new Date().toISOString())
+                  next[index] = mergeInterviewDateTime(datePart, e.target.value)
                   setField('interviewDates', next)
                 }}
               />
@@ -190,7 +200,7 @@ export function CompanyFormPage() {
             className="btn ghost"
             onClick={() => setField('interviewDates', [...form.interviewDates, ''])}
           >
-            面接日を追加
+            面接日時を追加
           </button>
         </fieldset>
 

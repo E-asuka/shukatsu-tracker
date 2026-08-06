@@ -13,10 +13,21 @@ import type { Application, CalendarEvent, Channel } from '../types'
 
 export function formatDateJa(dateStr: string) {
   try {
-    return format(parseISO(dateStr), 'M月d日(E)', { locale: ja })
+    const hasTime = dateStr.includes('T') && dateStr.length > 10
+    const d = parseISO(dateStr)
+    if (hasTime) {
+      return format(d, 'M月d日(E) H:mm', { locale: ja })
+    }
+    return format(d, 'M月d日(E)', { locale: ja })
   } catch {
     return dateStr
   }
+}
+
+/** 時刻だけ（なければ空文字） */
+export function formatTimeOnly(dateStr: string) {
+  const time = interviewTimePart(dateStr)
+  return time || ''
 }
 
 export function formatChannel(channel: Channel, channelOther: string) {
@@ -36,7 +47,7 @@ export function collectEvents(applications: Application[]): CalendarEvent[] {
         position: app.position,
         date: app.deadline,
         kind: 'deadline',
-        label: '締切',
+        label: 'エントリー',
       })
     }
     for (const date of app.interviewDates) {
@@ -109,4 +120,24 @@ export function statusCounts(applications: Application[]) {
 export function toDateInputValue(isoOrDate: string | null) {
   if (!isoOrDate) return ''
   return isoOrDate.slice(0, 10)
+}
+
+/** 面接用: 日付部分 YYYY-MM-DD */
+export function interviewDatePart(value: string) {
+  if (!value) return ''
+  return value.slice(0, 10)
+}
+
+/** 面接用: 時刻部分 HH:mm（なければ空） */
+export function interviewTimePart(value: string) {
+  if (!value || !value.includes('T')) return ''
+  const time = value.slice(11, 16)
+  return /^\d{2}:\d{2}$/.test(time) ? time : ''
+}
+
+/** 日付と時刻を結合（時刻なしなら日付のみ） */
+export function mergeInterviewDateTime(datePart: string, timePart: string) {
+  if (!datePart) return ''
+  if (!timePart) return datePart
+  return `${datePart}T${timePart}`
 }

@@ -82,7 +82,7 @@ export function CompaniesPage() {
                 <th>職種</th>
                 <th>ステータス</th>
                 <th>応募経路</th>
-                <th>締切</th>
+                <th>エントリー日</th>
                 <th>次の面接</th>
               </tr>
             </thead>
