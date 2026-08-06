@@ -5,6 +5,18 @@
 
 **個人の選考メモや志望動機などの実データはリポジトリに含まれません。**
 
+## 使用スキル
+
+| 分類 | 内容 |
+| --- | --- |
+| 言語 | TypeScript, HTML, CSS |
+| ライブラリ / フレームワーク | React, React Router, Zustand, Vite |
+| その他 | date-fns, @holiday-jp/holiday_jp, localStorage, Notification API, CSV入出力 |
+
+ポートフォリオ掲載用（短文）:
+
+> React / TypeScript / Vite / Zustand / React Router
+
 ## 機能
 
 - 企業名・職種・選考ステータス・応募経路の管理
@@ -15,7 +27,7 @@
 - 一覧の検索・フィルタ
 - CSV エクスポート／インポート
 
-## 技術スタック
+## 技術スタック（詳細）
 
 - React 19 + TypeScript
 - Vite
