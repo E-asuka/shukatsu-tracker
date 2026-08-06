@@ -13,10 +13,6 @@
 | ライブラリ / フレームワーク | React, React Router, Zustand, Vite |
 | その他 | date-fns, @holiday-jp/holiday_jp, localStorage, Notification API, CSV入出力 |
 
-ポートフォリオ掲載用（短文）:
-
-> React / TypeScript / Vite / Zustand / React Router
-
 ## 機能
 
 - 企業名・職種・選考ステータス・応募経路の管理
@@ -43,7 +39,7 @@ npm install
 npm run dev
 ```
 
-ブラウザで表示された URL（通常は http://localhost:5173）を開いてください。
+ブラウザで表示された URL（通常は `localhost:5173`）を開いてください。
 
 ```bash
 npm run build
