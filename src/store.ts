@@ -1,19 +1,22 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { useEffect, useState } from 'react'
 import type { Application, ApplicationInput, Channel, Status } from './types'
 import { CHANNELS, STATUSES } from './types'
 
 export interface CommonPrep {
-  selfPr: string
+  selfIntro: string
+  workHistory: string
   motivation: string
-  previousJob: string
+  strengths: string
   other: string
 }
 
 export const emptyCommonPrep = (): CommonPrep => ({
-  selfPr: '',
+  selfIntro: '',
+  workHistory: '',
   motivation: '',
-  previousJob: '',
+  strengths: '',
   other: '',
 })
 
@@ -48,7 +51,6 @@ export function normalizeChannel(channel: string): Channel | null {
   const lower = trimmed.toLowerCase()
   const ci = CHANNELS.find((c) => c.toLowerCase() === lower)
   if (ci) return ci
-  // よくある表記ゆれ
   const aliases: Record<string, Channel> = {
     indeed: 'Indeed',
     openwork: 'OpenWork',
@@ -104,9 +106,11 @@ export function isValidApplication(value: unknown): value is Application {
 }
 
 export function sanitizeApplication(value: Application): Application {
+  const channel = normalizeChannel(value.channel) ?? value.channel
   return {
     ...value,
     status: normalizeStatus(value.status),
+    channel: channel as Application['channel'],
   }
 }
 
@@ -169,32 +173,49 @@ export const useAppStore = create<AppState>()(
         commonPrep: state.commonPrep,
       }),
       merge: (persisted, current) => {
-        const p = (persisted ?? {}) as Partial<AppState> & { commonPrepNotes?: string }
-        const applications = (p.applications ?? current.applications).map((app) =>
-          sanitizeApplication(app as Application),
-        )
+        const p = (persisted ?? {}) as Partial<
+          Pick<AppState, 'applications' | 'notifiedKeys' | 'commonPrep'>
+        > & { commonPrepNotes?: string }
+
+        const rawApps = Array.isArray(p.applications) ? p.applications : current.applications
+        const applications = rawApps.map((app) => sanitizeApplication(app as Application))
 
         let commonPrep = emptyCommonPrep()
         if (p.commonPrep && typeof p.commonPrep === 'object') {
+          const legacy = p.commonPrep as CommonPrep & {
+            selfPr?: string
+            previousJob?: string
+          }
           commonPrep = {
-            selfPr: p.commonPrep.selfPr ?? '',
-            motivation: p.commonPrep.motivation ?? '',
-            previousJob: p.commonPrep.previousJob ?? '',
-            other: p.commonPrep.other ?? '',
+            selfIntro: legacy.selfIntro || legacy.selfPr || '',
+            workHistory: legacy.workHistory || legacy.previousJob || '',
+            motivation: legacy.motivation ?? '',
+            strengths: legacy.strengths ?? '',
+            other: legacy.other ?? '',
           }
         } else if (typeof p.commonPrepNotes === 'string' && p.commonPrepNotes.trim()) {
-          // 旧・単一メモからの移行
-          commonPrep = { ...emptyCommonPrep(), selfPr: p.commonPrepNotes }
+          commonPrep = { ...emptyCommonPrep(), selfIntro: p.commonPrepNotes }
         }
 
         return {
           ...current,
-          ...p,
           applications,
-          notifiedKeys: p.notifiedKeys ?? current.notifiedKeys,
+          notifiedKeys: Array.isArray(p.notifiedKeys) ? p.notifiedKeys : current.notifiedKeys,
           commonPrep,
         }
       },
     },
   ),
 )
+
+export function useHasHydrated() {
+  const [hydrated, setHydrated] = useState(() => useAppStore.persist.hasHydrated())
+
+  useEffect(() => {
+    setHydrated(useAppStore.persist.hasHydrated())
+    const unsub = useAppStore.persist.onFinishHydration(() => setHydrated(true))
+    return unsub
+  }, [])
+
+  return hydrated
+}

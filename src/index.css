@@ -660,6 +660,16 @@ textarea {
   gap: 0.35rem;
 }
 
+.ics-help {
+  margin-bottom: 1rem;
+}
+
+.ics-help .muted {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
 .month-nav {
   display: flex;
   flex-wrap: wrap;

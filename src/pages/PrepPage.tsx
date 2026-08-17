@@ -144,9 +144,10 @@ export function PrepPage() {
   }, [applications, query, status])
 
   const dirty =
-    draft.selfPr !== commonPrep.selfPr ||
+    draft.selfIntro !== commonPrep.selfIntro ||
+    draft.workHistory !== commonPrep.workHistory ||
     draft.motivation !== commonPrep.motivation ||
-    draft.previousJob !== commonPrep.previousJob ||
+    draft.strengths !== commonPrep.strengths ||
     draft.other !== commonPrep.other
 
   function saveCommon() {
@@ -169,12 +170,21 @@ export function PrepPage() {
         <p className="muted">面接でよく使う回答を、項目ごとに整理できます。</p>
 
         <label>
-          自己PR
+          自己紹介
           <textarea
             rows={5}
-            value={draft.selfPr}
-            onChange={(e) => setDraft((d) => ({ ...d, selfPr: e.target.value }))}
-            placeholder="強み・経験・エピソードをまとめて書く"
+            value={draft.selfIntro}
+            onChange={(e) => setDraft((d) => ({ ...d, selfIntro: e.target.value }))}
+            placeholder="簡潔な自己紹介（1分版など）"
+          />
+        </label>
+        <label>
+          職務経歴
+          <textarea
+            rows={5}
+            value={draft.workHistory}
+            onChange={(e) => setDraft((d) => ({ ...d, workHistory: e.target.value }))}
+            placeholder="これまでの職歴・担当業務・成果"
           />
         </label>
         <label>
@@ -187,12 +197,12 @@ export function PrepPage() {
           />
         </label>
         <label>
-          前職で力を入れたこと
+          自分の強み
           <textarea
             rows={5}
-            value={draft.previousJob}
-            onChange={(e) => setDraft((d) => ({ ...d, previousJob: e.target.value }))}
-            placeholder="成果・工夫した点・学びを書く"
+            value={draft.strengths}
+            onChange={(e) => setDraft((d) => ({ ...d, strengths: e.target.value }))}
+            placeholder="強みと、それを示すエピソード"
           />
         </label>
         <label>

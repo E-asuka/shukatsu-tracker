@@ -1,20 +1,22 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { useAppStore } from '../store'
+import { useAppStore, useHasHydrated } from '../store'
 import { startReminderLoop, exportApplicationsCsv, parseImportFile } from '../lib/reminders'
 
 export function Layout() {
+  const hydrated = useHasHydrated()
   const applications = useAppStore((s) => s.applications)
   const replaceApplications = useAppStore((s) => s.replaceApplications)
   const [importError, setImportError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (!hydrated) return
     return startReminderLoop(() => ({
       applications: useAppStore.getState().applications,
       hasNotified: useAppStore.getState().hasNotified,
       markNotified: useAppStore.getState().markNotified,
     }))
-  }, [])
+  }, [hydrated])
 
   async function onImport(file: File | null) {
     if (!file) return
@@ -26,6 +28,16 @@ export function Layout() {
     } catch (err) {
       setImportError(err instanceof Error ? err.message : 'インポートに失敗しました')
     }
+  }
+
+  if (!hydrated) {
+    return (
+      <div className="app-shell">
+        <p className="muted" style={{ padding: '2rem 0' }}>
+          読み込み中…
+        </p>
+      </div>
+    )
   }
 
   return (

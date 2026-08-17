@@ -17,6 +17,7 @@ import { ja } from 'date-fns/locale'
 import holidayJp from '@holiday-jp/holiday_jp'
 import { useAppStore } from '../store'
 import { collectEvents, eventsOnDay, formatDateJa, formatTimeOnly } from '../lib/events'
+import { exportInterviewIcs } from '../lib/ics'
 
 function dayToneClass(day: Date, holidayName: string | undefined) {
   if (holidayName) return 'holiday'
@@ -56,6 +57,8 @@ export function CalendarPage() {
   const selectedKey = format(selected, 'yyyy-MM-dd')
   const selectedHoliday = holidayMap.get(selectedKey)
 
+  const interviewCount = events.length
+
   return (
     <div className="page">
       <div className="page-head">
@@ -64,6 +67,14 @@ export function CalendarPage() {
           <p className="muted">面接日時を月表示で確認できます。</p>
         </div>
         <div className="month-nav">
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => exportInterviewIcs(applications)}
+            disabled={interviewCount === 0}
+          >
+            スマホカレンダー用ICS（{interviewCount}件）
+          </button>
           <button type="button" className="btn ghost" onClick={() => setMonth((m) => subMonths(m, 1))}>
             前月
           </button>
@@ -83,6 +94,12 @@ export function CalendarPage() {
             今月
           </button>
         </div>
+      </div>
+
+      <div className="panel ics-help">
+        <p className="muted">
+          ICSを書き出してスマホに取り込めます。iPhoneはファイルを開いて「カレンダーに追加」、AndroidはGoogleカレンダーのインポートから追加してください。面接日を変更したら、もう一度書き出して取り込み直してください。
+        </p>
       </div>
 
       <div className="calendar-layout">
